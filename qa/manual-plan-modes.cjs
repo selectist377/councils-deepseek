@@ -1,0 +1,150 @@
+/* 12 chapters of modes × 2 real-game screenshots each. */
+'use strict';
+module.exports=[
+{key:'mode:night',shots:[
+ {file:'rule-mode-night-1.jpg',title:'三杯潮饮：选杯、试味、决定给谁',
+  caption:'终极追问第一幕开轮。三杯分别是回甘、暗流、灵光，位置每轮随机；先点一杯，再决定自己喝还是递给对席。',
+   notes:['当前选中的杯子。点其他杯子可以改选，位置与内容每轮重新随机。','花 1 点知识试味当前杯；揭开后仍能改选，但本轮不能再试第二次。','自己喝：回甘恢复 3 信念，暗流扣 4 信念，灵光加 2 知识。','递给对席：效果同样生效，常把暗流送给对手；右侧气泡是 AI 娘的提示。'],
+  setup:(H)=>{const s=H.duel('night',{}, {rounds:8});Object.assign(s,{night:1,r:1,red:0,score:[0,0],inv:[0,0],perks:[],base:'plain',battle:true,hp:[17,16],power:[3,1],nextShield:[null,null],shield:[null,null],evt:{},temp:'',cups:[1,0,2],peek:-1,glass:1,known:-1,phase:'cups',turn:0,sel:[],sp:'',lines:[],reveals:[],open:[[],[]],h:[[H.C.h(9),H.C.s(1),H.C.s(10),H.C.c(7)],[H.C.d(4),H.C.s(8),H.C.c(12),H.C.d(6)]],speech:'三杯潮饮，挑一杯。'});H.show(s);return s.phase;},
+  ann:[{sel:'.cup.on',label:'先选中一杯'},{sel:'[data-a="peek"]',label:'花 1 知识试味'},{sel:'[data-a="drink"][data-v="0"]',label:'自己喝'},{sel:'[data-a="drink"][data-v="1"]',label:'或递给对席'},{sel:'.scores',label:'双方信念与知识'}]},
+ {file:'rule-mode-night-2.jpg',title:'第二幕战斗：把胜出的均点变成行动',
+  caption:'你执黑赢下这一手，黑色均点为 9。战斗阶段从语言伤害、恢复信念、下轮伤害上限中选一项，数值取自胜者实际颜色均点。',
+   notes:['双方议点、本幕编号、已带纪念品与当前信念 / 知识；知识每次比牌后各 +1。','翻开的扣牌。♥9 与 ♠3 是你打出的牌，颜色分组按牌面红黑，不按谁打出。','裁定：红 9、黑 4，红胜；胜者行动强度取红色均点 9，而不是黑色均点。','三种战斗行动：对席造成 9 点语言伤害、自己恢复至多 9、或令对席下轮每次受伤至多 9。'],
+   setup:(H)=>{const s=H.duel('night',{}, {rounds:8});Object.assign(s,{night:2,r:3,red:0,score:[2,1],hp:[11,8],power:[2,3],perks:['foam','light'],shield:[null,null],nextShield:[null,null],evt:{},temp:'',base:'plain',battle:true,h:[[H.C.s(3),H.C.d(6)],[H.C.h(4),H.C.c(9),H.C.s(2)]]});H.result(s,[H.C.h(9)],[H.C.s(3)],{score:[2,1],phase:'battle',turn:0,lines:['摊牌　♥9 ／ ♠3　红 9 · 黑 3　你胜']});s.damage=9;H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'议点 · 信念 · 知识'},{sel:'.flipin .row',label:'本手双方扣牌'},{sel:'.verdict',label:'黑 9 > 红 4，黑胜'},{sel:'.panel .row:has([data-a="fight"])',label:'选择一项行动'}]}
+]},
+{key:'mode:classic',shots:[
+ {file:'rule-mode-classic-1.jpg',title:'扣牌阶段：选 1–2 张，任意颜色都能出',
+  caption:'第二轮的经典对议，你本轮执黑。从 4 张手牌里选 1–2 张暗扣，点已选牌可取消；颜色只是判定分组，不限制你出什么牌。',
+  notes:['议点与双方本轮红黑身份；第二轮起双方每轮互换阵营。','当前规则串与剩余牌堆：纯净议事、未启用扩展与方针。','四张手牌；点选 1–2 张，已选牌会高亮并进入扣牌。','已选中的 ♥9。也可以故意打黑牌以外的小牌来拉低对席的均点。','确认扣牌；随后轮到对席暗扣，再一起翻开。'],
+  setup:(H)=>{const s=H.roundsClassic({}, {r:2});Object.assign(s,{r:2,red:1,score:[1,0],phase:'commit',turn:0,base:'plain',evt:{},sel:[H.C.h(9)],seen:[[],[]],queue:[],sp:'',lines:[],pile:deck().slice(0,30),bin:[],h:[[H.C.h(9),H.C.s(8),H.C.c(10),H.C.d(4)],[H.C.s(6),H.C.h(5),H.C.d(9),H.C.c(2)]]});H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'议点与红黑身份'},{sel:'.panel > .hint',label:'规则串与余牌'},{sel:'.hand',label:'手牌：任意颜色都能出'},{sel:'.hand .pc.select',label:'已选 ♥9'},{sel:'[data-a="ok"]',label:'扣牌确认'}]},
+ {file:'rule-mode-classic-2.jpg',title:'亮牌结算：合并分色，向上取整',
+  caption:'双方亮出 ♥8、♠8 与 ♦9。所有亮牌合在一起按颜色分组：红组 ♥8、♦9 均点向上取整为 9，黑组 ♠8 为 8，执红的你得分。',
+  notes:['双方亮出的全部牌合并计算；同一席打出的红黑牌会分别进入红组与黑组。','红 (8+9)÷2=8.5 向上取整为 9；黑 8；无王时红胜。','胜方 +1 议点，平局则双方各 +1。','确认结算并继续，下一轮补至 4 张并交换红黑身份。'],
+  setup:(H)=>{const s=H.roundsClassic({}, {r:3});Object.assign(s,{r:3,red:0,phase:'commit',turn:0,evt:{},base:'plain',pile:deck().slice(0,28),bin:[],seen:[[],[]]});H.classicResult(s,[H.C.h(8),H.C.s(8)],[H.C.d(9)],{score:[2,0],h:[[H.C.h(9),H.C.c(10),H.C.d(4),H.C.c(2)],[H.C.s(6),H.C.h(5),H.C.d(7),H.C.c(3)]]});H.show(s);return s.phase;},
+  ann:[{sel:'.flipin .row',label:'双方亮牌合并'},{sel:'.verdict',label:'红 9 > 黑 8 → 红胜'},{sel:'.scores .score',idx:0,label:'胜方 +1 议点'},{sel:'[data-a="next"]',label:'结算并补牌'}]}
+]},
+{key:'mode:duel',shots:[
+ {file:'rule-mode-duel-1.jpg',title:'扣牌前：用知识换牌，再定下这一手',
+  caption:'针锋相对第二轮，你执黑。除暗扣 1–2 张外，还可选中恰好 1 张并花 2 点知识弃掉重摸；每席每轮限一次。',
+  notes:['双方信念、知识、议点与当前红黑身份；初始各 20 信念、1 知识。','先点选要扣的手牌；若要换牌，必须恰好只选 1 张。','换 1 张：花 2 知识弃掉所选手牌并从牌堆补 1 张，每轮每席限一次。','确认扣牌。每次比牌结算后双方各 +1 知识（上限 6）。'],
+  setup:(H)=>{const s=H.duel('duel',{}, {r:2});Object.assign(s,{r:2,red:1,score:[0,1],hp:[14,11],power:[3,2],phase:'commit',turn:0,sel:[H.C.s(3)],base:'plain',evt:{},uses:[3,3],links:[3,3],again:[3,3],swapUsed:[false,false],sp:'',seen:[[],[]],h:[[H.C.h(9),H.C.s(3),H.C.c(10),H.C.d(4)],[H.C.s(6),H.C.h(5),H.C.d(9),H.C.c(2)]],pile:deck().slice(0,30)});H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'信念 · 知识 · 议点'},{sel:'.hand .pc.select',label:'只选 1 张才能换牌'},{sel:'.panel .row:has([data-a="swap"])',label:'花 2 知识换 1 张'},{sel:'[data-a="ok"]',label:'暗扣并比均点'}]},
+ {file:'rule-mode-duel-2.jpg',title:'战斗阶段：伤害、恢复或下轮护盾',
+  caption:'你（黑席）以黑均点 9 赢下这一手。行动强度只取胜者实际颜色的均点，平局时任何人都不能行动。',
+  notes:['信念条会随伤害与恢复实时变化；把对席信念打到 0 立即获胜。','摊开的扣牌与各自的小字换算：♠K 黑 13、♥2 红 2、♦9 红 9、♣4 黑 4。','红 6、黑 9，黑胜；你只能按黑色均点 9 行动，不能按更大的红色均点结算。','语言伤害 −9 直接扣对席信念；精神食粮恢复自己；第三项给对席下一轮每次受伤设上限 9。'],
+  setup:(H)=>{const s=H.duel('duel',{}, {r:4});Object.assign(s,{r:4,red:1,score:[1,2],hp:[9,12],power:[3,4],nextShield:[null,null],shield:[null,null],phase:'commit',turn:0,evt:{},base:'plain',uses:[3,3],links:[3,3],again:[3,3],swapUsed:[false,false],seen:[[],[]],h:[[H.C.c(5),H.C.d(3),H.C.h(10)],[H.C.s(7),H.C.h(4),H.C.d(5)]]});H.result(s,[H.C.s(13),H.C.h(2)],[H.C.d(9),H.C.c(4)],{score:[1,2],phase:'battle',turn:0,lines:['摊牌　♠K ♥2 ／ ♦9 ♣4　红 6 · 黑 9　你胜']});s.damage=9;H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'信念条与知识'},{sel:'.flipin .row',label:'本手摊牌'},{sel:'.verdict',label:'红 6 · 黑 9，黑胜'},{sel:'.panel .row:has([data-a="fight"])',label:'伤害 / 恢复 / 下轮盾'}]}
+]},
+{key:'mode:orbit',shots:[
+ {file:'rule-mode-orbit-1.jpg',title:'落子预览：先看四重方环顺时针旋移两格',
+  caption:'旋驻言棋第一轮，你执红先落子。选一张手牌，再点合法空格；开启预览后，棋盘显示旋移两格后的位置与驻线变化。',
+  notes:['8×8 棋盘分四重方环，中心 2×2 不能直接落子；空心圆会随旋移转到驻线。','两条驻线实时显示点数与 36 点压制进度；红守 A8→H1，黑守 A1→H8。','金框是落点旋移两格后的预览格；○ 是可能转上驻线的格子，× 是镜像禁手。','手牌与「返回棋面 / 确认落子」；预览不消耗手牌。'],
+  setup:(H)=>{const s=make('orbit',{n:2,humans:1,cast:0,level:1,rounds:0,opt:{}});Object.assign(s,{r:1,red:0,phase:'place',turn:0,chosen:H.C.d(5),to:40,preview:true,board:Array(64).fill(null),last:[-1,-1],from:-1,kind:-1,recent:[{c:H.C.h(7),by:0,to:9}],pile:deck().slice(0,40),bin:[],h:[[H.C.d(5),H.C.c(11),H.C.h(3),H.C.s(2)],[H.C.c(8),H.C.h(10),H.C.d(4),H.C.s(9)]]});s.board[9]={c:H.C.h(7),by:0,used:false};s.board[18]={c:H.C.s(7),by:1,used:false};H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'两条驻线点数'},{sel:'.ogrid',label:'四重方环棋盘'},{sel:'.oc.mark',label:'旋移后的落点预览'},{sel:'.panel .hand',label:'手牌：选一张再选空格'},{sel:'.panel .row:has([data-a="preview"])',label:'返回棋面 / 确认落子'}]},
+ {file:'rule-mode-orbit-2.jpg',h:1150,title:'旋移结算：红黑点和相等即共振',
+  caption:'四环顺时针旋移两格后结算驻线。红线上的 ♥7 与 ♠7 都是 7 点，驻线非空且红黑相等，触发共振，立即获胜。',
+  notes:['终局标题与说明：共振或压制任一条件满足即结束，不看是谁放下的牌。','两条驻线总点：只要线上有牌，红黑原点和相等即共振；合计至少 36 即压制。','♥7 在红驻线上计红 7 点。','♠7 也在同一条红驻线上计黑 7 点；7=7，因此红线共振获胜。'],
+  setup:(H)=>{const s=make('orbit',{n:2,humans:1,cast:0,level:1,rounds:0,opt:{}});Object.assign(s,{r:1,red:0,phase:'drift',turn:-1,preview:false,board:Array(64).fill(null),last:[-1,-1],from:-1,to:-1,kind:-1,chosen:-1,recent:[],pile:deck().slice(0,42),bin:[],h:[[H.C.c(3),H.C.h(5),H.C.d(4),H.C.s(2)],[H.C.c(8),H.C.h(10),H.C.c(11),H.C.s(3)]],over:{headline:'DeepSeek获胜 · 红线共振平衡',detail:'红线 红 7、黑 7（共振平衡），黑线 红 6、黑 9。'}});s.board[0]={c:H.C.h(7),by:0,used:false};s.board[9]={c:H.C.s(7),by:1,used:false};s.board[7]={c:H.C.d(6),by:1,used:false};s.board[14]={c:H.C.s(9),by:0,used:false};H.show(s);return s.phase;},
+  ann:[{sel:'.endcap',label:'共振触发，立即结算'},{sel:'.scores',label:'两条驻线实时总点'},{sel:'.ogrid [data-v="0"]',label:'♥7 在红驻线上'},{sel:'.ogrid [data-v="9"]',label:'♠7 同线：红 7 = 黑 7'}]}
+]},
+{key:'mode:team',shots:[
+ {file:'rule-mode-team-1.jpg',title:'纵横控辩：一三席一队，每人 2 张出 0 或 1 张',
+  caption:'四人固定座位，一三席与二四席各成一队。首轮随机分红黑，每轮两队换色；每人只有 2 张牌，依次暗扣 0 或 1 张。',
+  notes:['四席个人分数：团队每得 1 分，两名队员各记 0.5；一三席、二四席相加才是团队总分。','牌堆余量与两副牌之外的共同提示；四席共用一副 54 张。','你的 2 张手牌；每人一轮最多暗扣 1 张，也可以不出。','点选手牌；再点下方按钮暗扣，若本轮不出牌可直接确认。'],
+  setup:(H)=>{const s=make('team',{n:4,humans:1,cast:0,level:1,rounds:32,opt:{}});Object.assign(s,{phase:'choose',turn:0,red:0,fighters:[0,1,2,3],ref:-1,other:[],otherBin:[],score:[0.5,0,0.5,0],sel:[H.C.h(6)],play:[[],[],[],[]],details:[],extra:false,j:null,evt:{},pile:deck().slice(0,34),bin:[],h:[[H.C.h(6),H.C.s(9)],[H.C.d(8),H.C.c(4)],[H.C.s(11),H.C.h(3)],[H.C.c(7),H.C.d(2)]],speech:'先看一眼同伴的座次。',over:null});delete s.over;H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'四席与一三 / 二四分队'},{sel:'.panel > .hint',label:'团队总分与牌堆'},{sel:'.hand',label:'每人 2 张：出 0 或 1 张'},{sel:'.hand .pc.select',label:'点选要暗扣的牌'},{sel:'[data-a="ok"]',label:'不出牌也可直接确认'}]},
+ {file:'rule-mode-team-2.jpg',title:'全出亮余牌：议事分 + 余牌反思分',
+   caption:'四席都出了一张。议事阶段红 11 胜黑 6，二四席各 +0.5；余牌反思中二四席最大牌为 Q(12)，大于一三席的 10，二四席再各 +0.5。',
+   notes:['每位队员的分数与亮出的议事牌；余牌同时展示，方便核对反思分。','攻守议事合并四席扣牌：红 11、黑 6，红队（二四席）胜出，各 +0.5。','余牌反思按原始最大牌面比较：一三席最大 10，二四席最大 Q=12，二四席再得 1 团队分。','确认结算后按座次补至每人 2 张；若牌堆不够全员补齐则整桌不补并终局。'],
+  setup:(H)=>{const s=make('team',{n:4,humans:1,cast:0,level:1,rounds:32,opt:{}});Object.assign(s,{r:2,red:1,phase:'reveal',turn:-1,fighters:[0,1,2,3],ref:-1,other:[],evt:{},score:[0,1,0,1],sel:[],extra:true,play:[[H.C.h(11)],[H.C.c(6)],[H.C.s(5)],[H.C.d(8)]],h:[[H.C.c(10)],[H.C.h(4)],[H.C.d(3)],[H.C.s(12)]],pile:deck().slice(0,30),bin:[],details:['红方得 1 分','反思 · 一三席最大 10，二四席最大 12，二四席再得 1 分'],j:null});s.j=evaluate(s.play.flat().map(c=>H.effective(s,c)));H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'四席得分 · 亮牌与余牌'},{sel:'.verdict',label:'红 10 > 黑 6：二四席各 +0.5'},{sel:'.panel > .verdict + div',label:'余牌反思：10 对 12，二四席再得分'},{sel:'[data-a="next"]',label:'补牌并换色'}]}
+]},
+{key:'mode:referee',shots:[
+ {file:'rule-mode-referee-1.jpg',title:'誉谤谋争：攻守一副牌，裁判另一副牌',
+  caption:'固定三席：红攻、黑守与裁判。攻守共用 54 张牌比较红黑均点，裁判用独立牌堆暗设两色门槛；首席可设为裁判。',
+  notes:['三席个人分数：每轮先看攻守议事分，再看裁判逐色争得的两个半分。','裁判的牌来自独立牌堆，不参与攻守均点与王翻转；当前分数可单独查看。','你的 4 张手牌；攻守可任选 1–2 张，颜色不受限制；裁判则须红黑各扣一张（缺色只扣一张）。','选择先垫一张 ♥4，准备配上 ♠9 去争红黑均点。','确认扣牌；所有人完成后一起摊牌，裁判再分别检查红黑裁定。'],
+  setup:(H)=>{const s=make('referee',{n:3,humans:1,cast:0,level:1,rounds:14,opt:{}});Object.assign(s,{r:2,red:0,phase:'choose',turn:0,fighters:[0,1],ref:2,other:deck().slice(8,38),otherBin:[],score:[1,0.5,1],h:[[H.C.h(4),H.C.s(9),H.C.d(6),H.C.c(10)],[H.C.c(6),H.C.h(11),H.C.s(2),H.C.d(7)],[H.C.d(5),H.C.s(3),H.C.h(8),H.C.c(12)]],sel:[H.C.h(4),H.C.s(9)],play:[[],[],[]],details:[],extra:false,j:null,evt:{},pile:deck().slice(0,34),bin:[],speech:'裁判的牌，来自另一副牌。'});H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'三席：红攻 / 黑守 / 裁判'},{sel:'.score',idx:2,label:'裁判：独立牌堆'},{sel:'.hand',label:'攻守扣 1–2 张'},{sel:'.hand .pc.select',label:'已选 ♥4、♠9'},{sel:'[data-a="ok"]',label:'扣置并等待摊牌'}]},
+ {file:'rule-mode-referee-2.jpg',title:'摊牌：攻守比均点，裁判逐色裁定半分',
+  caption:'第二轮攻守互换红黑。黑席 ♣6 单独成组，均点 8 高于红席的 4，黑席得 1 分；裁判用 ♦5、♠3 分别裁定两色，红席己色和 4 不超过红裁定 5，裁判 +0.5。',
+  notes:['攻守各自得分与亮出的牌；裁判的牌单独列在第三席，不混入攻守均点。','攻守按合并后的红黑均点判胜：红 4、黑 8，黑方（你）得 1 分。','裁判用自己手里的两种颜色各一张作裁定值：红 ♦5=5，黑 ♠3=3。','逐色判断：红席己色和 4 ≤ 红裁定 5，裁判 +0.5；黑席己色和 6 > 黑裁定 3 且未扣出 3，不加分。'],
+  setup:(H)=>{const s=make('referee',{n:3,humans:1,cast:0,level:1,rounds:14,opt:{}});Object.assign(s,{r:2,red:1,phase:'reveal',turn:-1,fighters:[0,1],ref:2,other:deck().slice(8,38),otherBin:[],score:[1,0,0.5],play:[[H.C.c(6)],[H.C.h(4),H.C.s(9)],[H.C.d(5),H.C.s(3)]],h:[[H.C.h(11),H.C.s(2),H.C.d(7)],[H.C.c(10),H.C.d(6),H.C.s(8)],[H.C.h(8),H.C.d(2),H.C.s(7)]],details:['黑方己色和 6，裁定 3，超出裁定 · 裁判 +0','红方己色和 4，裁定 5，未超裁定 · 裁判 +0.5'],extra:false,sel:[],pile:deck().slice(0,28),bin:[],evt:{},j:null});s.j=evaluate(s.play[0].concat(s.play[1]).map(c=>H.effective(s,c)));H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'攻守各 1 分，裁判 0.5 分'},{sel:'.score',idx:2,label:'裁判两色各扣一张'},{sel:'.verdict',label:'攻守均点：红 4 · 黑 8'},{sel:'.panel > .verdict + div',label:'己色和 6 > 裁定 3：不加分'}]}
+]},
+{key:'mode:salon',shots:[
+ {file:'rule-mode-salon-1.jpg',title:'群席联议：暗牌配两张公共牌，比均点差',
+  caption:'每席 20 筹码、一张暗牌，每轮翻两张公共牌。你的 ♦4 配 ♥8、♠6：红均点 6、黑均点 6，差值 0，是最理想的平衡。',
+  notes:['每席筹码、庄家与已选行动；每笔投入都从余额进入本轮奖池，不能透支。','本轮的两位公共牌，所有席位共用。','你的暗牌与当前红黑均点差；差值越小越接近胜出。','停论 / 应变 / 反诘各花 2 筹码；每席每轮只行动一次。','追证投入 2–全部筹码，胜出时在分池外再拿回等额奖励。'],
+  setup:(H)=>{const s=make('salon',{n:4,humans:1,cast:0,level:1,rounds:10,opt:{}});Object.assign(s,{r:2,dealer:0,turn:0,phase:'play',moves:[],cost:[],stake:3,pool:0,shown:false,rows:[],results:[],policy:null,common:[H.C.h(8),H.C.s(6)],h:[[H.C.d(4)],[H.C.c(10)],[H.C.h(13)],[H.C.s(8)]],chips:[18,20,20,20],pile:deck().slice(0,40),bin:[],speech:'红黑均点越接近，你就越有机会。'});delete s.over;H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'筹码与庄家'},{sel:'.panel > h3 + .hand',label:'两张公共牌'},{sel:'.panel > .row:has(.pc)',label:'你的暗牌与差值'},{sel:'.panel > .row:has([data-v="停论"])',label:'停论 / 应变 / 反诘'},{sel:'.panel > .row:has([data-v="追证"])',label:'追证：投入 2 至全部筹码'}]},
+ {file:'rule-mode-salon-2.jpg',h:1010,title:'亮牌分池：差 0 者平分，追证另返奖励',
+  caption:'四席行动完毕：你追证 3、ChatGPT 应变、Gemini 反诘、Claude 停论。亮牌后你与 ChatGPT 的差值同为 0，并列胜出；9 枚奖池各分 4，余数移除，你追证再得 3。',
+  notes:['结算后的筹码：你 24、ChatGPT 22，Claude 与 Gemini 各 18；筹码最多者最终胜出。','亮牌只展示未停论的席位；你的 ♦4 配公共牌红 6 黑 6，差值 0 最小。','奖池 9 无法整分，向下取整各得 4，余数 1 移除；追证另返 3，反诘未获补偿。','确认后换庄、换公共牌，亮过的暗牌弃置重抽，停论者保留暗牌。'],
+  setup:(H)=>{const s=make('salon',{n:4,humans:1,cast:0,level:1,rounds:10,opt:{}});Object.assign(s,{r:2,dealer:0,turn:-1,phase:'result',moves:['追证','应变','反诘','停论'],cost:[3,2,2,2],chips:[24,22,18,18],pool:0,shown:true,stake:3,policy:null,common:[H.C.h(8),H.C.s(6)],h:[[H.C.d(4)],[H.C.c(10)],[H.C.h(13)],[H.C.s(8)]],rows:[{r:6,b:6,g:0},{r:8,b:8,g:0},{r:11,b:6,g:5},{r:8,b:7,g:1}],results:['均点差最小 · 你、ChatGPT获胜','你分得 4，追证另得 3','ChatGPT分得 4'],pile:deck().slice(0,40),bin:[],speech:'轮到下一位庄家。'});delete s.over;H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'结算后筹码'},{sel:'.panel > .row:has(.pc)',idx:0,label:'亮牌：♦4 差值 0'},{sel:'.panel > p',label:'分池与追证返还结果'},{sel:'[data-a="next"]',label:'本轮结束：换庄、换牌'}]}
+]},
+{key:'mode:guess',shots:[
+ {file:'rule-mode-guess-1.jpg',title:'旁敲侧击：选牌背买信息，再猜胜色与均点',
+  caption:'第二轮将翻 3 张牌。每席每轮交 2 筹码进奖池，可先花 2 筹码买一次信息；猜中胜色且均点误差最小者分池。',
+  notes:['各席筹码、奖池与牌堆；本轮计时已关闭，方便慢慢思考。','本轮将翻的 3 张牌背；点选 1–2 张后购买信息，费用另付且不进入奖池。','购买信息：每张 2 筹码，每轮限一次；必须留够 2 筹码提交预测。','先选 ♥ 红胜或 ♠ 黑胜，再在 0–13 中选预测均点。','提交预测：无论猜什么或放弃，都向奖池交 2 筹码；本模式不触发王翻转。'],
+  setup:(H)=>{const s=make('guess',{n:4,humans:1,cast:0,level:1,rounds:12,opt:{timer:'off'}});Object.assign(s,{r:2,n:3,turn:0,phase:'guess',chips:[36,40,42,38],pool:14,pile:[H.C.h(9),H.C.d(8),H.C.s(11),H.C.c(3),H.C.d(5),H.C.h(10),H.C.s(4),H.C.c(8),H.C.h(2),H.C.s(13),H.C.d(12),H.C.c(9),H.C.h(7),H.C.s(6),H.C.d(4),H.C.c(6),H.C.h(3),H.C.s(10)],bin:[],sel:[0,2],buy:false,info:[],side:0,num:8,talked:false,editing:false,until:0,bids:[],reveal:[],j:null,outcome:[],known:{},speech:'猜猜这次哪种颜色会赢，均点又是多少？'});delete s.over;H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'筹码、奖池与庄家提示'},{sel:'.panel > .hand',label:'本轮将翻 3 张（牌背）'},{sel:'[data-a="buy"]',label:'选牌背后购买信息'},{sel:'.panel .row:has([data-a="side"])',label:'猜红胜或黑胜'},{sel:'[data-a="bid"]',label:'提交预测并交 2 枚'}]},
+ {file:'rule-mode-guess-2.jpg',title:'翻牌结算：猜中色且均点最接近者分池',
+  caption:'翻出 ♥9、♦8、♠J：红均点向上取整为 9，黑均点 11，黑胜。ChatGPT 猜黑 10，误差 1 最小，独得 16 枚奖池。',
+  notes:['翻出的 3 张牌；本模式按普通红黑均点判定，但王不触发翻转。','红 (9+8)÷2=8.5→9，黑 J=11；黑胜。','四位席位的预测：只有猜中黑胜的 ChatGPT(10) 与 Gemini(13) 进入误差比较。','误差 1 < 2，ChatGPT 独得 16 枚；无人猜中或红黑同点时奖池留到下一轮。','继续下一轮，翻牌数量按 2、3、4 循环。'],
+  setup:(H)=>{const s=make('guess',{n:4,humans:1,cast:0,level:1,rounds:12,opt:{timer:'off'}});Object.assign(s,{r:2,n:3,turn:-1,phase:'result',chips:[36,46,40,38],pool:0,reveal:[H.C.h(9),H.C.d(8),H.C.s(11)],j:null,bids:[{side:0,num:9},{side:1,num:10},{side:1,num:13},{side:0,num:8}],outcome:['ChatGPT猜中色且最接近，独得 8 枚'],over:null,until:0,buy:false,sel:[],info:[],talked:false,editing:false,pile:deck().slice(0,20),bin:[],speech:'这次被你看穿了。'});delete s.over;s.j=evaluate(s.reveal.map(c=>({side:+!red(c),pt:val(c),joker:c>=52})));H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'奖池清空，ChatGPT 筹码领先'},{sel:'.panel > .hand',label:'翻出 ♥9 ♦8 ♠J'},{sel:'.verdict',label:'红 9 · 黑 11，黑胜'},{sel:'.panel > .gold',label:'猜黑 10：误差 1 最小，独得奖池'},{sel:'[data-a="next"]',label:'下一轮将翻 4 张'}]}
+]},
+{key:'mode:solo',shots:[
+ {file:'rule-mode-solo-1.jpg',title:'孤芳自赏：买到的牌可逐张安排位置',
+  caption:'你买下 2 张信息牌后，牌暂时离开牌堆，按显示顺序逐张插入顶部或底部前四个位置，也可收回手中或放进弃牌。',
+  notes:['你的筹码与奖池：初始 40 对 80；本轮提交还要交 2 枚，买信息另花 4 枚。','买到的 2 张信息牌，从左至右逐张处理。','顶 1 是下一张翻出的牌，顶 2 是其后；底 1 是最底，位置以牌堆实际张数为限。','收回手中会长期移出牌堆；放进弃牌以后可能被洗回。调整完全部信息牌才可提交预测。'],
+  setup:(H)=>{const s=make('solo',{n:1,humans:1,rounds:12,level:1,opt:{timer:'off'}});Object.assign(s,{r:2,n:2,turn:0,phase:'editing',editing:true,buy:true,chips:[36],pool:82,pile:[H.C.s(11),H.C.c(3),H.C.d(5),H.C.h(10),H.C.s(4),H.C.c(8),H.C.h(2),H.C.s(13),H.C.d(12),H.C.c(9),H.C.h(7),H.C.s(6),H.C.d(4),H.C.c(6),H.C.h(3),H.C.s(10)],bin:[],info:[H.C.h(9),H.C.d(8)],sel:[0,1],held:[],known:{},until:0,side:0,num:8,bids:[],outcome:[],reveal:[],j:null,talked:false});delete s.over;H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'你的筹码 36 · 奖池 82'},{sel:'.panel > h3 + .hand',label:'买到的 2 张信息牌'},{sel:'.panel .row:has([data-v="0"])',label:'插回顶部 1–4 或底部 1–4'},{sel:'.panel .row:has([data-v="held"])',label:'收回手中或放进弃牌'}]},
+ {file:'rule-mode-solo-2.jpg',title:'提交预测：猜中色且误差不超过 2 取 8 枚',
+  caption:'翻出 ♥9、♦8、♣10：红均点 9、黑均点 10，黑胜。你猜黑 9，颜色正确且误差 1 ≤ 2，从奖池取出 8 枚。',
+  notes:['命中后：你的筹码 42，奖池从 82 降到 74；只有终局时你的筹码严格多于奖池才算成功。','翻出的 3 张；王计 0 但不触发翻转。','裁定：红 9、黑 10，黑胜。','猜黑 9 误差 1，命中取 8 枚；奖池不足 8 时取尽余款，同点平局则没有胜色。'],
+  setup:(H)=>{const s=make('solo',{n:1,humans:1,rounds:12,level:1,opt:{timer:'off'}});Object.assign(s,{r:2,n:3,turn:-1,phase:'result',editing:false,buy:true,info:[],chips:[42],pool:74,reveal:[H.C.h(9),H.C.d(8),H.C.c(10)],j:null,bids:[{side:1,num:9}],outcome:['命中 · 获得 8 枚'],sel:[],held:[],until:0,pile:deck().slice(0,20),bin:[],speech:'猜猜这次哪种颜色会赢，均点又是多少？'});delete s.over;s.j=evaluate(s.reveal.map(c=>({side:+!red(c),pt:val(c),joker:c>=52})));H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'命中后：你 42 / 奖池 74'},{sel:'.panel > .hand',label:'翻出 ♥9 ♦8 ♣10'},{sel:'.verdict',label:'红 9 · 黑 10，黑胜'},{sel:'.panel > .gold',label:'猜黑 9：误差 1 ≤ 2，取 8 枚'},{sel:'[data-a="next"]',label:'继续下一轮'}]}
+]},
+{key:'mode:mirror',shots:[
+ {file:'rule-mode-mirror-1.jpg',title:'自我重演：先为红方盲扣，再为黑方盲扣',
+  caption:'先写下问题与红黑两种立场。两边各发 4 张暗牌，依次选择盲扣 1 张、2 张或随机张数；选完才一起揭示。',
+  notes:['本局问题；可在开局设置里自由改写，它只用于表达，不改变判牌数学。','红方立场与已盲扣的牌；先为红方选张数，实际抽取位置随机。','轮到黑方盲扣：当前只显示牌背，黑方分数不会因红方先抽而改变。','选择盲扣 1 张、2 张或随机张数；两边都选完才按合并牌的红黑均点判定。'],
+  setup:(H)=>{const s=make('mirror',{n:1,humans:1,rounds:6,level:1,opt:{topic:'我要不要尝试一份新工作？',left:'去试试',right:'再准备一下',flip:'on'}});Object.assign(s,{r:1,phase:'blind',k:1,chosen:[[H.C.h(9),H.C.d(4)],[H.C.s(8)]],h:[[H.C.c(10),H.C.s(5)],[H.C.h(2),H.C.c(6),H.C.d(7)]],score:[1,0],j:null,pile:deck().slice(0,38)});delete s.over;H.show(s);return s.phase;},
+  ann:[{sel:'.panel h2',label:'本局问题'},{sel:'.score',idx:0,label:'红方立场：已盲扣 2 张'},{sel:'.score',idx:1,label:'轮到黑方盲扣'},{sel:'.panel > .row:has([data-a="draw"])',label:'1 张 / 随机张数 / 2 张'}]},
+ {file:'rule-mode-mirror-2.jpg',title:'看到结果后，写下第一反应再重抽',
+  caption:'红方牌 ♥9、♦4 与黑方 ♠8 一起揭示：红均点 7，黑 8，红方占优。结果只是一条提示，不宣布哪种立场是总冠军。',
+  notes:['红黑两种立场的牌与累计提示分；本轮结果只供反思，不按累计分宣布胜负。','裁定显示红 7、黑 8；若开启王翻转，奇数王会翻转已有胜负。','在这里写下看到结果时的想法，可留空；记录并重抽或结束时才写入最终手记。','记录并重抽会弃掉两手全部 8 张牌再发新牌；54 张最多支持 6 个完整轮次，也可提前收好手记导出。'],
+  setup:(H)=>{const s=make('mirror',{n:1,humans:1,rounds:6,level:1,opt:{topic:'我要不要尝试一份新工作？',left:'去试试',right:'再准备一下',flip:'on'}});s.chosen=[[H.C.h(9),H.C.d(4)],[H.C.s(8)]];s.j=evaluate(s.chosen.flat().map(c=>({side:+!red(c),pt:val(c),joker:c>=52})),{flip:true});Object.assign(s,{r:1,phase:'write',k:1,score:[1,0],result:`红 ${s.j.r} · 黑 ${s.j.b}　去试试`,draft:'我其实想试，只是担心准备不足。',entries:[],h:[[H.C.c(10),H.C.s(5)],[H.C.h(2),H.C.c(6),H.C.d(7)]],pile:deck().slice(0,38)});delete s.over;H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'两种立场与揭示结果'},{sel:'.verdict',label:'红 7 · 黑 8：只是一条提示'},{sel:'#reflection',label:'写下第一反应，可留空'},{sel:'.panel > .row:has([data-a="next"])',label:'记录并重抽 / 提前结束'}]}
+]},
+{key:'mode:banquet',shots:[
+ {file:'rule-mode-banquet-1.jpg',title:'荒宴记：自己的牌朝外，先看对席的手牌',
+  caption:'开局轮流暗摸至各 4 张，自己不能看。每轮开始把整手牌朝向对席，先从对席牌中选一张；两人都选好后才同时交换。',
+  notes:['双方议点与本轮红黑身份；补牌后下一轮会再次换色。','对席朝向你的 4 张手牌；点其中一张作为你想抽走的牌。','自己的 4 张只显示牌背，暂不可查看；等对方也选好才同时交换并洗乱。','说明文字提示本阶段权限：只可查看对席整手牌。'],
+  setup:(H)=>{const s=make('banquet',{n:2,humans:1,rounds:8,level:1,opt:{}});Object.assign(s,{r:1,red:0,phase:'exchange',turn:0,sel:[],handSel:-1,slotSel:-1,cover:[[],[]],taken:[-1,-1],revealed:false,j:null,w:-1,lines:[],score:[0,0],h:[[H.C.s(8),H.C.h(5),H.C.d(2),H.C.c(9)],[H.C.d(4),H.C.c(10),H.C.h(13),H.C.s(3)]],sizes:[4,4],pile:deck().slice(0,38),bin:[]});delete s.over;H.show(s);return s.phase;},
+  ann:[{sel:'.scores',label:'议点与红黑身份'},{sel:'.banquet-stage .panel > h3 + .hand',label:'对席朝向你的 4 张牌'},{sel:'.banquet-stage .panel > .hand',idx:1,label:'自己的牌：只看牌背'},{sel:'.banquet-stage .panel > .hint',idx:0,label:'本阶段只能看对席手牌'}]},
+ {file:'rule-mode-banquet-2.jpg',h:1060,title:'盲扣之后：只看余牌，秘密调整一次',
+  caption:'双方各盲扣 2 张之后，才轮到你查看自己的余牌 ♥K、♣2。可保持两张、用一张余牌换一张暗扣牌，或收回一张暗扣牌；暗扣牌始终不能翻看。',
+  notes:['你的余牌现在才展示；对席的余牌与扣牌依然不可查看。','暗扣牌仍是牌背；点其中一张可配合「更换」或「收回」。','三选一：保持两张；用所选余牌更换所选暗扣牌；或只收回所选暗扣牌。','本次选择一旦确认即锁定，不能借调整偷看暗扣；对席的扣牌和余牌全程保密。'],
+  setup:(H)=>{const s=make('banquet',{n:2,humans:1,rounds:8,level:1,opt:{}});Object.assign(s,{r:1,red:0,phase:'adjust',turn:0,sel:[],handSel:0,slotSel:1,cover:[[H.C.s(9),H.C.d(6)],[H.C.h(4),H.C.d(10)]],h:[[H.C.h(13),H.C.c(2)],[H.C.c(11),H.C.s(7)]],sizes:[4,4],taken:[-1,-1],revealed:false,j:null,w:-1,lines:[],score:[0,0],pile:deck().slice(0,38),bin:[]});delete s.over;H.show(s);return s.phase;},
+  ann:[{sel:'.banquet-stage .panel > .hand',idx:0,label:'余牌 ♥K、♣2 现在可见'},{sel:'.banquet-stage .panel > .hand',idx:1,label:'暗扣牌仍不可查看'},{sel:'.banquet-stage .panel > .row:has([data-a="replace"])',label:'保持 / 更换一张 / 收回一张'},{sel:'.banquet-stage .panel > .hint:last-of-type',label:'对席扣牌与余牌始终保密'}]}
+]},
+{key:'mode:world',shots:[
+ {file:'rule-mode-world-1.jpg',title:'酒馆漫游：WASD 走近人物，出现提示再按 E',
+  caption:'进入 3D 大厅后可自由走动，没有体力或分数。走近人物，左下角提示消失并出现 E 交互按钮；右侧可切换厅室、保存进度、直接入座或打开教学与设置。',
+  notes:['当前存档、已到访厅室数与当前厅室名称。','靠近人物或物件后出现的 E 交互按钮；触屏直接点按。左下摇杆与按键提示用于移动，空白处拖动转视角。','右侧工具：选择厅室、保存进度、直接入座当前厅对应玩法、航海手记、走动教学与游戏设置。','右下角地图按钮（M）可随时打开厅室地图。'],
+  setup:(H)=>{DeepseaApp.enterWorld('hall',true);return 'world';},
+   post:(H)=>{DeepseaWorld.enter('hall',{view:'walk',position:{x:-3.6,z:-5.8,yaw:0}});return DeepseaWorld.position;},
+  ann:[{sel:'.world-caption',label:'当前厅室与航行进度'},{sel:'#interact-hint',label:'靠近后出现 E 交互'},{sel:'.world-tools',label:'厅室 / 保存 / 入座 / 手记 / 教学 / 设置'},{sel:'.world-controls',label:'移动与视角操作提示'},{sel:'#world-map-toggle',label:'打开厅室地图（M）'}]},
+ {file:'rule-mode-world-2.jpg',title:'地图与厅室切换：确认白点位置和朝向',
+  caption:'在环星棋阁打开厅室地图。白点是你的位置，白色方向线是当前视角朝向；黄点为探索事件，底部为通往后厅的门。地图不暂停走动，但关闭后可按右侧按钮切换场景。',
+  notes:['厅室地图：深色块为各厅室与侧厅结构，黄点是本厅随机探索事件，底部出口为后方门。','白点标记你的位置，白线指向当前视角正前方；移动或拖动视角时实时更新。','「选择厅室」打开的厅室面板，可跳转到任意玩法场景或返回大厅。','「直接入座」会按当前厅室进入对应玩法的开局设置；在大厅则默认经典对议。','右下角按钮可再次切换地图，桌面端也可按 M 键。'],
+  setup:(H)=>{DeepseaApp.enterWorld('orbit',true);return 'world-orbit';},
+  post:(H)=>{DeepseaWorld.enter('orbit',{view:'walk',position:{x:1.5,z:6.2,yaw:0.45}});DeepseaWorld.toggleMap(true);return DeepseaWorld.position;},
+  ann:[{sel:'#world-map-panel',label:'厅室地图：白点位置 + 方向线 + 黄点事件'},{sel:'#world-map-toggle',label:'地图开关（M）'},{sel:'.world-tools [data-a="@rooms"]',label:'选择厅室：切换玩法场景'},{sel:'.world-tools [data-a="@setup"]',label:'直接入座当前厅对应玩法'},{sel:'.world-caption h1',label:'当前在环星棋阁'}]}
+]}
+];
